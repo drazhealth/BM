@@ -47,7 +47,37 @@
   calc();
 
   // Request form
-  const hints = {
+  const EN = document.documentElement.lang === 'en';
+  const T = EN ? {
+    err: 'Please enter your name and a valid WhatsApp number with country code.',
+    noFile: 'Attach photos or a file',
+    nFiles: n => `${n} files selected`,
+    cbm: (n, l, w, h, c, k) => `Cartons: ${n} — Carton size: ${l}×${w}×${h} cm — Total volume: ${c} m³ — Total weight: ${k} kg\nPickup city: \nDestination city: \nType of goods: `,
+    msg: { head: 'New request', name: 'Name', company: 'Company', wa: 'WhatsApp', details: 'Details', files: n => `(I will attach ${n} file(s)/photo(s) in the chat)` }
+  } : {
+    err: 'يرجى كتابة الاسم ورقم واتساب صحيح مع مفتاح الدولة.',
+    noFile: 'إرفاق صور أو ملف',
+    nFiles: n => `${n} ملفات محددة`,
+    cbm: (n, l, w, h, c, k) => `عدد الكراتين: ${n} — قياس الكرتون: ${l}×${w}×${h} سم — الحجم الإجمالي: ${c} م³ — الوزن الإجمالي: ${k} كغ\nمدينة الاستلام: \nمدينة الوصول: \nنوع البضاعة: `,
+    msg: { head: 'طلب جديد', name: 'الاسم', company: 'الشركة', wa: 'واتساب', details: 'التفاصيل', files: n => `(سأرفق ${n} ملف/صورة في المحادثة)` }
+  };
+  const hints = EN ? {
+    ship: {
+      text: '<b>Details needed:</b> pickup and destination cities, type of goods, number of packages, weight and dimensions if available, and ready date.',
+      ph: 'e.g. Bangkok to Jeddah, care products, 10 cartons 50×40×50 cm, 12 kg each, ready in one week.',
+      label: 'Ship goods'
+    },
+    product: {
+      text: '<b>Details needed:</b> photo, link or description, approximate quantity, required specifications, and whether you want a ready-made product or your own brand.',
+      ph: 'e.g. Vitamin C serum, 30 ml bottle, 2,000 units, under my own brand.',
+      label: 'Product or factory search'
+    },
+    parts: {
+      text: '<b>Details needed:</b> part number if available, vehicle make, model and year, quantity, and a photo or list of items.',
+      ph: 'e.g. Engine mount, part no. …, Toyota Hilux 2018, 50 pcs.',
+      label: 'Auto parts'
+    }
+  } : {
     ship: {
       text: '<b>التفاصيل المطلوبة:</b> مدينة الاستلام والوصول، نوع البضاعة، عدد الطرود، الوزن والأبعاد إن توفرت، وموعد الجاهزية.',
       ph: 'مثال: من بانكوك إلى جدة، مستحضرات عناية، 10 كراتين 50×40×50 سم، 12 كغ للكرتون، جاهزة خلال أسبوع.',
@@ -81,7 +111,7 @@
     setType(b.dataset.type);
     if (b.id === 'cbmSend' && !details.value.trim()) {
       const { cbm, kg } = calc();
-      details.value = `عدد الكراتين: ${num('cN')} — قياس الكرتون: ${num('cL')}×${num('cW')}×${num('cH')} سم — الحجم الإجمالي: ${cbm.toFixed(3)} م³ — الوزن الإجمالي: ${kg} كغ\nمدينة الاستلام: \nمدينة الوصول: \nنوع البضاعة: `;
+      details.value = T.cbm(num('cN'), num('cL'), num('cW'), num('cH'), cbm.toFixed(3), kg);
     }
   }));
 
@@ -89,7 +119,7 @@
   const files = $('fFiles');
   files.addEventListener('change', () => {
     const n = files.files.length;
-    $('fileLabel').textContent = n ? (n === 1 ? files.files[0].name : `${n} ملفات محددة`) : 'إرفاق صور أو ملف';
+    $('fileLabel').textContent = n ? (n === 1 ? files.files[0].name : T.nFiles(n)) : T.noFile;
   });
 
   form.addEventListener('submit', e => {
@@ -101,20 +131,20 @@
     if (!name.value.trim() || !waOk) {
       if (!name.value.trim()) name.classList.add('invalid');
       if (!waOk) wa.classList.add('invalid');
-      err.textContent = 'يرجى كتابة الاسم ورقم واتساب صحيح مع مفتاح الدولة.';
+      err.textContent = T.err;
       return;
     }
     err.textContent = '';
     const type = form.querySelector('input[name="type"]:checked').value;
     const fd = new FormData(form);
     const lines = [
-      `طلب جديد: ${hints[type].label}`,
-      `الاسم: ${fd.get('name')}`,
-      fd.get('company') ? `الشركة: ${fd.get('company')}` : null,
-      `واتساب: ${fd.get('wa')}`,
+      `${T.msg.head}: ${hints[type].label}`,
+      `${T.msg.name}: ${fd.get('name')}`,
+      fd.get('company') ? `${T.msg.company}: ${fd.get('company')}` : null,
+      `${T.msg.wa}: ${fd.get('wa')}`,
       '',
-      `التفاصيل:\n${fd.get('details') || '-'}`,
-      files.files.length ? `\n(سأرفق ${files.files.length} ملف/صورة في المحادثة)` : null
+      `${T.msg.details}:\n${fd.get('details') || '-'}`,
+      files.files.length ? `\n${T.msg.files(files.files.length)}` : null
     ].filter(l => l !== null);
     window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });

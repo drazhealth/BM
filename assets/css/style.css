@@ -356,3 +356,39 @@ html[style*="--static"] .reveal{transition:none}
   .footer-inner{grid-template-columns:1fr}
   .hero-actions .btn{width:100%;justify-content:center}
 }
+
+/* ---------- Language switch ---------- */
+.lang-switch{display:inline-grid;place-items:center;min-width:44px;height:36px;padding:0 .8em;border:1.5px solid rgba(232,216,195,.55);border-radius:999px;color:var(--beige);font-family:var(--font-h);font-weight:600;font-size:.88rem;letter-spacing:.04em;transition:all .25s;flex-shrink:0}
+.lang-switch:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.site-header.scrolled .lang-switch{color:var(--navy);border-color:rgba(17,46,68,.3)}
+.site-header.scrolled .lang-switch:hover{color:#fff;border-color:var(--orange)}
+
+/* ---------- LTR (English) mirroring ---------- */
+[dir="ltr"] body{line-height:1.7}
+[dir="ltr"] .hero h1{line-height:1.05;letter-spacing:-.02em}
+[dir="ltr"] .hero-media{inset:0 0 0 auto}
+[dir="ltr"] .hero-media img{object-position:84% 30%;-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 40%);mask-image:linear-gradient(to right,transparent 0%,#000 40%)}
+[dir="ltr"] .hero-swoosh{transform:scaleX(-1)}
+[dir="ltr"] .about-media::before{inset:-18px 40px 40px -18px}
+[dir="ltr"] .about-badge{left:auto;right:-28px}
+[dir="ltr"] .persona-list li:hover{transform:translateX(4px)}
+[dir="ltr"] .beauty-media::after{inset:auto -22px -22px auto}
+[dir="ltr"] .part-chip-float{right:auto;left:-26px}
+[dir="ltr"] .spec-grid div::before{right:auto;left:1rem}
+[dir="ltr"] .list-callout::before{inset:-60% auto auto -10%}
+[dir="ltr"] .sm-main{right:auto;left:0}
+[dir="ltr"] .sm-sub{left:auto;right:0}
+[dir="ltr"] .cb1{left:auto;right:2%;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+[dir="ltr"] .cb2{left:auto;right:8%;border-bottom-left-radius:16px;border-bottom-right-radius:4px}
+[dir="ltr"] .contact::after{inset:auto -180px -180px auto}
+[dir="ltr"] .eyebrow,[dir="ltr"] .tag{letter-spacing:.04em}
+@media (max-width:960px){
+  [dir="ltr"] .hero-media img{-webkit-mask-image:linear-gradient(to top,transparent,#000 50%);mask-image:linear-gradient(to top,transparent,#000 50%)}
+  [dir="ltr"] .part-chip-float{left:14px}
+  .lang-switch{margin-inline-start:auto}
+  .lang-switch + .header-cta{margin-inline-start:0}
+}
+@media (max-width:620px){
+  [dir="ltr"] .about-badge{right:10px}
+  .lang-switch + .header-cta + .nav-toggle{margin-inline-start:0}
+}
